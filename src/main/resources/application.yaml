@@ -1,0 +1,24 @@
+server:
+  address: 127.0.0.1
+  port: 8082
+spring:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://${INVITE_DB_HOST:127.0.0.1}:${INVITE_DB_PORT:3306}/${INVITE_DB_NAME:invite_p1_dev}?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai
+    username: ${INVITE_DB_USER:invite_p1}
+    password: ${INVITE_DB_PASSWORD:}
+  redis:
+    host: ${INVITE_REDIS_HOST:127.0.0.1}
+    port: ${INVITE_REDIS_PORT:6379}
+    database: ${INVITE_REDIS_DATABASE:0}
+    password: ${INVITE_REDIS_PASSWORD:}
+mybatis-plus:
+  type-aliases-package: com.hmdp.entity
+
+invite:
+  code-key: ${INVITE_CODE_KEY}
+  nameserver: ${INVITE_NAMESERVER:127.0.0.1:9876}
+  display:
+    # Enable only after migration 006 and after upgrading all consumers in this group.
+    enabled: ${INVITE_DISPLAY_ENABLED:false}
+spring.task.scheduling.pool.size: 3

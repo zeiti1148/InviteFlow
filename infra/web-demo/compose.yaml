@@ -1,0 +1,47 @@
+name: jiyao-demo
+services:
+  mysql:
+    image: mysql:8.0
+    environment:
+      MYSQL_DATABASE: invite_p1_dev
+      MYSQL_USER: invite_web
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?}
+      TZ: UTC
+    ports: ["127.0.0.1:18306:3306"]
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ../../src/main/resources/db/init-invite.sql:/docker-entrypoint-initdb.d/001.sql:ro
+      - ../../src/main/resources/db/002-invite.sql:/docker-entrypoint-initdb.d/002.sql:ro
+      - ../../src/main/resources/db/003-invite-constraints.sql:/docker-entrypoint-initdb.d/003.sql:ro
+      - ../../src/main/resources/db/004-p3.sql:/docker-entrypoint-initdb.d/004.sql:ro
+      - ../../src/main/resources/db/005-p4.sql:/docker-entrypoint-initdb.d/005.sql:ro
+      - ../../src/main/resources/db/006-display-cache-outbox.sql:/docker-entrypoint-initdb.d/006.sql:ro
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes --maxmemory-policy noeviction
+    ports: ["127.0.0.1:18379:6379"]
+    volumes: ["redis-data:/data"]
+  namesrv:
+    image: apache/rocketmq:4.9.6
+    platform: linux/amd64
+    environment:
+      JAVA_OPT_EXT: "-Xms96m -Xmx128m -Xmn32m -XX:ActiveProcessorCount=2"
+    command: sh mqnamesrv
+    ports: ["127.0.0.1:19876:9876"]
+  broker:
+    image: apache/rocketmq:4.9.6
+    platform: linux/amd64
+    depends_on: [namesrv]
+    environment:
+      NAMESRV_ADDR: namesrv:9876
+      JAVA_OPT_EXT: "-Xms128m -Xmx256m -Xmn64m -XX:ActiveProcessorCount=2"
+    ports: ["127.0.0.1:11911:11911"]
+    volumes:
+      - ./broker.conf:/home/rocketmq/broker.conf:ro
+      - mq-data:/home/rocketmq/store
+    command: sh mqbroker -c /home/rocketmq/broker.conf
+volumes:
+  mysql-data: {}
+  redis-data: {}
+  mq-data: {}
